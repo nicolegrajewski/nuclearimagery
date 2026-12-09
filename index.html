@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuclear Imagery Analysis</title>
+<meta name="claude:search" content="A randomized, graduate-level satellite imagery interpretation exercise on nuclear forces and facilities. Students enter their name, then for each satellite or Cold War reconnaissance image they classify the facility, identify numbered features, assess significance and confidence, and reveal an analyst's answer key explaining what each feature is and how to recognise it. Includes before-and-after change detection, a scale bar for measurement, and a copyable answer report. Styled like an imagery analyst's light table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graduate-level analytic tradecraft — exact, sober, quietly tense
+   IDEA: the imagery analyst's light table and NPIC briefing board: print, grease-pencil boxes, analyst's notes
+   PICTURE: the image itself, large, with numbered yellow annotations, scale bar and before/after switch
+   COLOUR and TYPE: graphite ground, film-white text, grease-pencil yellow; Archivo + Archivo Narrow
+   LAYOUT: image left (sticky), worksheet right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eceae4,#121513);--panel:light-dark(#fbfaf7,#1b1f1d);--ink:light-dark(#151816,#ecebe6);--mute:light-dark(#585d59,#9ca39e);--line:light-dark(#d4d1c8,#2e3431);--hi:#ffd23f;--hiInk:#1a1600;--ok:light-dark(#1f7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Archivo Narrow",Archivo,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.pri{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:16px max(3vw,14px);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(24px,3vw,34px)}.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.prog{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-weight:600}.prog span{white-space:nowrap}
+</style>
+<header class="top">
+  <div><h1>Nuclear imagery analysis</h1><p>Identify, measure, interpret: open-source imagery of nuclear forces and facilities</p></div>
+  <div class="prog" id="prog" hidden><span id="who"></span><span id="rnd"></span><span id="pts"></span><button class="btn" id="quit">End session</button></div>
+</header>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(22px,4vw,52px) max(4vw,16px);max-width:1280px;margin:auto;align-items:start}
+.teaser{position:relative;aspect-ratio:3/2;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.teaser img{width:100%;height:100%;object-fit:cover;display:block}
+.start h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:12px}
+.start ol{padding-left:1.2em;margin:0 0 6px}.start li{margin:3px 0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:4px 0}
+.fine{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:20px;font-family:"Archivo Narrow"}
+@media(max-width:900px){.start{grid-template-columns:1fr}}
+@media(max-width:480px){.form{grid-template-columns:1fr}}
+</style>
+<section class="start" id="start">
+  <div>
+    <div class="teaser"><img src="img/lopnur.jpg" alt="Declassified 1964 spy-satellite photograph of a desert test range"><svg viewBox="0 0 1200 752" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><rect x="770" y="235" width="130" height="130" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="770" cy="235" r="24" fill="#ffd23f"/><text x="770" y="245" text-anchor="middle" font-size="28" font-weight="800" fill="#1a1600">1</text></svg></div>
+    <div class="stats"><span><b id="nR">26</b> images</span><span><b>3</b> Cold War frames</span><span><b>5</b> before/after pairs</span><span><b>17</b> facility types</span></div>
+  </div>
+  <div>
+    <h2>Read the image like an analyst</h2>
+    <ol>
+      <li>Classify the facility type.</li>
+      <li>Identify each numbered feature. Use the scale bar to measure.</li>
+      <li>Assess what the image tells us and why it matters.</li>
+      <li>State your confidence and what evidence would change it.</li>
+      <li>Reveal the analyst's notes: what each feature is, and how to recognise it.</li>
+    </ol>
+    <form class="form" id="setup" autocomplete="off">
+      <label class="full">Your name<input type="text" id="name" required placeholder="First and last name"></label>
+      <label>Course / group (optional)<input type="text" id="course" placeholder="e.g. NUC-701 Seminar B"></label>
+      <label>Theme<select id="theme"></select></label>
+      <label>Rounds<select id="count"><option value="6">6</option><option value="10" selected>10</option><option value="15">15</option><option value="999">All available</option></select></label>
+      <div class="full"><div class="err" id="err" role="alert"></div><button class="btn pri" type="submit">Start a randomised session</button></div>
+    </form>
+    <p class="fine">Images are from Esri World Imagery (Maxar, Earthstar Geographics and others), the Esri Wayback archive, and declassified US reconnaissance (CORONA KH-4, 1962 Cuba photography), all public. Capture dates vary, so a frame may be years old. Labels in the answer key are drawn from published open-source analysis, and features that can't be confirmed from the image are marked as such.</p>
+  </div>
+</section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:clamp(16px,2.4vw,30px);padding:clamp(14px,2.4vw,30px) max(2.5vw,12px);max-width:1480px;margin:auto}
+.frame{position:sticky;top:10px;align-self:start}
+.photo{position:relative;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 14px 34px rgba(0,0,0,.35);cursor:zoom-in}
+.photo img,.photo svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .35s ease}
+.photo.zoom{cursor:zoom-out}.photo.zoom img,.photo.zoom svg{transform:scale(2.2)}
+.photo .tag{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tools .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.tools .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cap{margin-top:8px;font-size:13px;color:var(--mute)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px)}
+.sheet h2{font-size:28px}
+.q{margin:18px 0 0}.q>b{display:block;margin-bottom:8px}
+.mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mc label,.conf label{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px}
+.mc input,.conf input{accent-color:#c9a000;width:18px;height:18px;flex:none}
+.mc label.right{box-shadow:inset 0 0 0 2px var(--ok);border-color:var(--ok)}.mc label.wrong{box-shadow:inset 0 0 0 2px var(--bad);border-color:var(--bad)}
+.conf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.box{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;margin-top:12px}
+.num{width:32px;height:32px;border-radius:50%;background:var(--hi);color:var(--hiInk);display:grid;place-items:center;font-weight:800}
+textarea{min-height:92px;resize:vertical}
+.key{margin-top:8px;padding:10px 12px;border-left:4px solid var(--hi);background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.key strong{display:block;font-size:16px}.key p{margin:4px 0 0}.key em{font-style:normal;font-weight:700;color:var(--mute)}
+.mark{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.mark input{width:18px;height:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hint{font-size:15px;color:var(--mute);margin-top:8px}
+.notes{margin-top:22px;border-top:2px solid var(--hi);padding-top:14px}
+.notes h3{font-size:26px;margin-bottom:6px}.notes h4{font-size:18px;margin:16px 0 4px}
+.notes ul{margin:4px 0;padding-left:1.2em}.notes li{margin:3px 0}.notes p{margin:6px 0}
+@media(max-width:900px){.game{grid-template-columns:1fr}.frame{position:static}}
+@media(max-width:480px){.mc{grid-template-columns:1fr}}
+</style>
+<main class="game" id="game" hidden>
+  <div class="frame">
+    <div class="photo" id="photo" title="Click to zoom"><img id="pic" alt=""><svg id="ov"></svg><span class="tag" id="tag" hidden></span></div>
+    <div class="tools"><button class="btn" id="bBoxes" aria-pressed="true" type="button">Boxes on</button><button class="btn" id="bBefore" aria-pressed="false" type="button" hidden>Show earlier image</button><span class="fine" id="fw"></span></div>
+    <div class="cap" id="cap"></div>
+  </div>
+  <form class="sheet" id="sheet" autocomplete="off"></form>
+</main>
+
+<style>
+.end{max-width:980px;margin:auto;padding:clamp(22px,4vw,52px) max(4vw,16px)}
+.end h2{font-size:clamp(30px,4vw,46px)}
+.big{font-size:clamp(46px,8vw,84px);font-family:"Archivo Narrow";font-weight:700;line-height:1;margin:14px 0 6px}
+.rows{margin:18px 0;border-top:1px solid var(--line)}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows span:last-child{white-space:nowrap;font-weight:600}
+#report{min-height:220px;font-size:14px;margin-top:10px}
+#copied{align-self:center;color:var(--ok)}
+</style>
+<section class="end" id="end" hidden>
+  <h2 id="endTitle">Debrief</h2>
+  <div class="big" id="final"></div>
+  <p class="fine" id="submitNote" hidden>Press <b>Submit to instructor</b>: a Google Form opens with your answers already filled in. Check it, then press Submit in the form.</p>
+  <p class="fine">Scoring: 1 point for the facility type, plus 1 for each feature you marked as correct against the key. Written assessments aren't auto-scored and are for your instructor.</p>
+  <div class="rows" id="rows"></div>
+  <div class="acts"><a class="btn pri" id="submitForm" href="#" target="_blank" rel="noopener" hidden>Submit to instructor</a><button class="btn" id="copy" type="button">Copy my report</button><button class="btn" id="again" type="button">New randomised session</button><span id="copied" role="status"></span></div>
+  <label class="fine" for="report" style="display:block;margin-top:16px">Your full report. Copy it from here if the button is blocked:</label>
+  <textarea id="report" readonly></textarea>
+</section>
+
+<script src="data.js"></script>
+<script>
+{
+const TYPES=window.TYPES,R=window.ROUNDS,THEMES=window.THEMES;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tags=r=>[r.theme,...(r.before?["change"]:[]),...(r.hist?["historical"]:[])];
+const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let deck=[],idx=0,log=[],user={name:"",course:""},started=null,showBefore=false,showBoxes=true;
+
+$("#theme").innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${esc(v)} (${k==="all"?R.length:R.filter(r=>tags(r).includes(k)).length})</option>`).join("");
+$("#nR").textContent=R.length;
+$("#name").value=store.get("nq_name");$("#course").value=store.get("nq_course");
+
+function show(id){for(const s of["start","game","end"])$("#"+s).hidden=s!==id;$("#prog").hidden=id!=="game";window.scrollTo(0,0)}
+function mpp(r){return r.ll?156543.03392*Math.cos(r.ll[0]*Math.PI/180)/2**r.z:null}
+function status(){const p=log.reduce((a,l)=>a+l.pts,0),m=log.reduce((a,l)=>a+l.max,0);$("#who").textContent=user.name;$("#rnd").textContent=`Image ${idx+1} of ${deck.length}`;$("#pts").textContent=`${p} / ${m} pts`}
+
+$("#setup").addEventListener("submit",e=>{
+  e.preventDefault();const n=$("#name").value.trim();
+  if(n.length<2){$("#err").textContent="Please enter your name. It goes on your report.";$("#name").focus();return}
+  $("#err").textContent="";user={name:n,course:$("#course").value.trim()};store.set("nq_name",n);store.set("nq_course",user.course);
+  const t=$("#theme").value,pool=t==="all"?R:R.filter(r=>tags(r).includes(t));
+  deck=shuffle(pool).slice(0,+$("#count").value);idx=0;log=[];started=new Date();show("game");round();
+});
+
+function drawOverlay(){
+  const r=deck[idx],W=r.w||1200,H=r.h||800,ov=$("#ov");
+  ov.setAttribute("viewBox",`0 0 ${W} ${H}`);ov.setAttribute("preserveAspectRatio","none");
+  let s="";
+  if(showBoxes&&!showBefore) s+=r.boxes.map((b,i)=>{const[x,y,w,h]=b,cx=Math.max(24,Math.min(W-24,x)),cy=Math.max(24,Math.min(H-24,y));return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ffd23f" stroke-width="3.5"/><circle cx="${cx}" cy="${cy}" r="21" fill="#ffd23f" stroke="#000" stroke-opacity=".5" stroke-width="2"/><text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="24" font-weight="800" fill="#1a1600">${i+1}</text>`}).join("");
+  const m=mpp(r);
+  if(m){const nice=[10,20,50,100,200,250,500,1000,2000,5000],target=W*m/5,len=nice.reduce((a,v)=>Math.abs(v-target)<Math.abs(a-target)?v:a),px=len/m,lab=len>=1000?len/1000+" km":len+" m";
+    s+=`<g transform="translate(20 ${H-54})"><rect x="-8" y="-8" width="${px+16}" height="48" rx="6" fill="#000" fill-opacity=".7"/><rect x="0" y="22" width="${px}" height="8" fill="#fff"/><rect x="0" y="22" width="${px/2}" height="8" fill="#ffd23f"/><text x="0" y="14" font-family="Archivo,sans-serif" font-size="18" font-weight="700" fill="#fff">${lab}</text></g>`}
+  ov.innerHTML=s;
+}
+function setImage(){
+  const r=deck[idx],src=showBefore?r.before.img:(r.img||r.id);
+  $("#pic").src="img/"+src+".jpg";$("#pic").alt=(showBefore?"Earlier image":"Image")+" for round "+(idx+1);
+  $("#photo").style.aspectRatio=`${r.w||1200}/${r.h||800}`;
+  $("#tag").hidden=!r.before;$("#tag").textContent=showBefore?"EARLIER: "+r.before.label:"LATER";
+  $("#bBefore").setAttribute("aria-pressed",showBefore);$("#bBefore").textContent=showBefore?"Show later image":"Show earlier image";
+  drawOverlay();
+}
+function round(){
+  const r=deck[idx];showBefore=false;showBoxes=true;$("#bBoxes").setAttribute("aria-pressed","true");$("#bBoxes").textContent="Boxes on";
+  $("#photo").classList.remove("zoom");$("#bBefore").hidden=!r.before;
+  const m=mpp(r);$("#fw").textContent=m?`Frame ≈ ${(m*(r.w||1200)/1000).toFixed(m*(r.w||1200)<3000?1:0)} km wide`:"No scale: use known objects to estimate size";
+  $("#cap").textContent=(r.hist?"Historical image · ":"")+(r.before?"Before/after pair · ":"")+"Source: "+r.src;
+  setImage();status();
+  const pool=Object.keys(TYPES).filter(t=>t!==r.type),opts=shuffle([r.type,...shuffle(pool).slice(0,3)]);
+  $("#sheet").innerHTML=`<h2>Image ${idx+1}: interpret</h2>
+  <div class="q"><b>1. What type of facility is this?</b><div class="mc">${opts.map(o=>`<label><input type="radio" name="t" value="${o}"> ${esc(TYPES[o])}</label>`).join("")}</div></div>
+  <div class="q"><b>2. Identify each numbered feature</b>${r.boxes.map((b,i)=>`<div class="box"><span class="num">${i+1}</span><div><input type="text" id="b${i}" aria-label="Feature ${i+1}" placeholder="What is feature ${i+1}? How can you tell?"><div id="k${i}"></div></div></div>`).join("")}</div>
+  <div class="q"><b>3. Assessment: what does this image tell us, and why does it matter?</b><textarea id="why" placeholder="Capability, survivability, posture, counting and verification, intent, change over time…"></textarea></div>
+  <div class="q"><b>4. Confidence and gaps</b><div class="conf">${["Low","Moderate","High"].map(c=>`<label><input type="radio" name="c" value="${c}"> ${c}</label>`).join("")}</div><textarea id="gap" placeholder="What can't you see? What extra evidence (other dates, sensors, sources) would raise or lower your confidence?"></textarea></div>
+  <div class="acts"><button type="button" class="btn" id="hintB">Hint</button><button type="submit" class="btn pri" id="rev">Reveal analyst's notes</button></div>
+  <div class="hint" id="hint" hidden>${esc(r.hint)}</div><div id="notes"></div>`;
+  $("#hintB").onclick=()=>{$("#hint").hidden=false;$("#hintB").dataset.used=1};
+}
+function reveal(e){
+  e.preventDefault();const r=deck[idx];if($("#rev").disabled)return;$("#rev").disabled=true;$("#hintB").disabled=true;
+  const pick=($("#sheet").querySelector("input[name=t]:checked")||{}).value,conf=($("#sheet").querySelector("input[name=c]:checked")||{}).value||"(not stated)";
+  for(const l of $("#sheet").querySelectorAll(".mc label")){const inp=l.querySelector("input");if(inp.value===r.type)l.classList.add("right");else if(inp.value===pick)l.classList.add("wrong");inp.disabled=true}
+  r.boxes.forEach((b,i)=>{$("#k"+i).innerHTML=`<div class="key"><strong>${esc(b[4])}</strong><p>${esc(b[5])}</p><p><em>How to identify it:</em> ${esc(b[6])}</p></div><label class="mark"><input type="checkbox" class="got"> I identified this correctly</label>`});
+  const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const map=r.ll?`<p><a href="https://www.google.com/maps/@${r.ll[0]},${r.ll[1]},2500m/data=!3m1!1e3" target="_blank" rel="noopener">Open this location in Google Maps satellite view</a> (${r.ll[0].toFixed(3)}, ${r.ll[1].toFixed(3)}). Use Google Earth's historical imagery tool for your own change detection.</p>`:"";
+  $("#notes").innerHTML=`<div class="notes"><h3>${pick===r.type?"Correct":"Answer"}: ${esc(TYPES[r.type])}</h3>
+   <p><b>Location:</b> ${esc(r.loc)}</p>
+   <h4>How to recognise this type of facility</h4>${li(r.keys)}
+   <h4>Common confusions</h4>${li(r.confuse)}
+   <h4>Why it matters</h4>${li(r.sig)}
+   <h4>Further reading</h4><p>${esc(r.read)}</p>${map}
+   <div class="acts"><button type="button" class="btn pri" id="next">${idx+1<deck.length?"Next image":"Finish and see debrief"}</button></div></div>`;
+  const entry={title:r.loc.split(/[.,]/)[0],type:TYPES[r.type],pick:pick?TYPES[pick]:"(none)",pts:pick===r.type?1:0,max:1+r.boxes.length,tick:0,
+    boxes:r.boxes.map((b,i)=>({ans:$("#b"+i).value.trim(),key:b[4]})),why:$("#why").value.trim(),conf,gap:$("#gap").value.trim(),hint:!!$("#hintB").dataset.used};
+  log.push(entry);status();
+  $("#sheet").querySelectorAll(".got").forEach((c,i)=>c.onchange=()=>{const n=[...$("#sheet").querySelectorAll(".got")].filter(x=>x.checked).length;entry.pts+=n-entry.tick;entry.tick=n;entry.boxes[i].ok=c.checked;status()});
+  $("#sheet").querySelectorAll("input[type=text],textarea").forEach(el=>el.readOnly=true);
+  $("#next").onclick=()=>{idx++;idx<deck.length?round():finish()};
+  $("#notes").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function report(){
+  const p=log.reduce((a,l)=>a+l.pts,0),m=log.reduce((a,l)=>a+l.max,0);
+  const head=`NUCLEAR IMAGERY ANALYSIS: REPORT\nName: ${user.name}\n${user.course?"Course/group: "+user.course+"\n":""}Date: ${started.toLocaleString()}\nScore: ${p}/${m} (self-marked features plus facility type)\n`;
+  return head+log.map((l,i)=>`\n— Image ${i+1}: ${l.title} —\nFacility type: ${l.pick}${l.pick===l.type?" ✓":" ✗ (answer: "+l.type+")"}\n${l.boxes.map((b,j)=>`  Feature ${j+1}: ${b.ans||"(blank)"}  [key: ${b.key}]${b.ok?" ✓":""}`).join("\n")}\nAssessment: ${l.why||"(blank)"}\nConfidence: ${l.conf}\nGaps / further evidence: ${l.gap||"(blank)"}\nHint used: ${l.hint?"yes":"no"} · Score: ${l.pts}/${l.max}`).join("\n");
+}
+function formLink(p,m){
+  const base=(window.FORM_PREFILL||"").trim();if(!/^https:\/\/docs\.google\.com\/forms\//.test(base))return "";
+  let rep=report();const LIM=6000;if(rep.length>LIM)rep=rep.slice(0,LIM)+"\n…(truncated: the full report was copied to the clipboard, so paste it here)";
+  const val={NAME:user.name,COURSE:user.course||"-",SCORE:`${p}/${m}`,REPORT:rep};
+  const u=new URL(base);
+  for(const[k,v]of [...u.searchParams.entries()]){const key=v.trim().toUpperCase();if(key in val)u.searchParams.set(k,val[key])}
+  u.searchParams.set("usp","pp_url");return u.toString();
+}
+function finish(){
+  if(!log.length){show("start");return}
+  const p=log.reduce((a,l)=>a+l.pts,0),m=log.reduce((a,l)=>a+l.max,0);
+  $("#endTitle").textContent=`Debrief: ${user.name}`;$("#final").textContent=`${p} / ${m}`;
+  $("#rows").innerHTML=log.map(l=>`<div><span>${esc(l.title)}</span><span>${l.pts} / ${l.max}</span></div>`).join("");
+  $("#report").value=report();$("#copied").textContent="";
+  const f=formLink(p,m);const a=$("#submitForm");a.hidden=!f;$("#submitNote").hidden=!f;if(f)a.href=f;
+  show("end");
+}
+$("#sheet").addEventListener("submit",reveal);
+$("#quit").onclick=finish;$("#again").onclick=()=>show("start");
+$("#submitForm").addEventListener("click",()=>{try{navigator.clipboard.writeText($("#report").value).then(()=>{$("#copied").textContent="Form opened in a new tab, and your report is also copied in case you need to paste it."},()=>{})}catch(e){}});
+$("#copy").onclick=()=>{navigator.clipboard.writeText($("#report").value).then(()=>{$("#copied").textContent="Copied. Paste it into your submission."},()=>{$("#copied").textContent="Copy was blocked. Select the text below instead.";$("#report").select()})};
+$("#bBoxes").onclick=()=>{showBoxes=!showBoxes;$("#bBoxes").setAttribute("aria-pressed",showBoxes);$("#bBoxes").textContent=showBoxes?"Boxes on":"Boxes off";drawOverlay()};
+$("#bBefore").onclick=()=>{showBefore=!showBefore;setImage()};
+$("#photo").onclick=e=>{const p=$("#photo"),b=p.getBoundingClientRect(),ox=((e.clientX-b.left)/b.width*100).toFixed(1),oy=((e.clientY-b.top)/b.height*100).toFixed(1);p.querySelectorAll("img,svg").forEach(el=>el.style.transformOrigin=`${ox}% ${oy}%`);p.classList.toggle("zoom")};
+}
+</script>
+</body>
+</html>
